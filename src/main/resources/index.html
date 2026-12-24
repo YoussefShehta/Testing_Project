@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Client Account</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #f2f2f2; }
+  main { width: 360px; margin: 40px auto; background: #fff; padding: 20px; border: 1px solid #999; border-radius: 8px; }
+  label { display: flex; justify-content: space-between; margin: 8px 0; }
+  input, select { width: 180px; }
+  button { padding: 8px; margin: 4px 2px; }
+  button:disabled { opacity: .4; }
+  #message { border: 1px solid #999; padding: 8px; min-height: 20px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main>
+  <h2>Client Account</h2>
+  <label>Client Name <input id="name" value="John Doe" readonly></label>
+  <label>Account Number <input id="account" value="123456789" readonly></label>
+  <label>Balance <input id="balance" readonly></label>
+  <p>Status: <b id="status"></b></p>
+  <label>Test status
+    <select id="statusSelect">
+      <option>Verified</option><option>Suspended</option><option>Closed</option>
+    </select>
+  </label>
+  <label>Amount <input id="amount"></label>
+  <label>Target Account <input id="target" value="987654321"></label>
+  <button id="deposit">Deposit</button>
+  <button id="withdraw">Withdraw</button>
+  <button id="transfer">Transfer</button>
+  <button id="statement">View Statement</button>
+  <div id="message"></div>
+</main>
+<script>
+  let balance = 1000;
+  let status = "Verified";
+  const history = [];
+  const LIMIT = 1000;
+  const $ = id => document.getElementById(id);
+
+  function render() {
+    $("balance").value = balance.toFixed(2);
+    $("status").textContent = status;
+    $("deposit").disabled = status === "Closed";
+    $("withdraw").disabled = status !== "Verified";
+    $("transfer").disabled = status !== "Verified";
+  }
+
+  function readAmount() {
+    const text = $("amount").value.trim();
+    const value = Number(text);
+    return text !== "" && Number.isFinite(value) && value > 0 ? value : null;
+  }
+
+  function transaction(type) {
+    const amount = readAmount();
+    if (amount === null) return show("Invalid amount");
+    if (type === "Transfer" && $("target").value.trim() === "") return show("Target account required");
+    if (type === "Transfer" && amount > LIMIT) return show("Transfer limit exceeded");
+    if (type !== "Deposit" && amount > balance) return show("Insufficient funds");
+    balance += type === "Deposit" ? amount : -amount;
+    history.push(type + " " + amount.toFixed(2));
+    render();
+    show(type + " successful");
+  }
+
+  function show(text) { $("message").textContent = text; }
+
+  $("deposit").onclick = () => transaction("Deposit");
+  $("withdraw").onclick = () => transaction("Withdrawal");
+  $("transfer").onclick = () => transaction("Transfer");
+  $("statement").onclick = () => show(history.length ? history.join(", ") : "No transactions");
+  $("statusSelect").onchange = e => { status = e.target.value; show(""); render(); };
+  render();
+</script>
+</body>
+</html>
