@@ -14,7 +14,7 @@ import java.util.List;
 class Account {
     private String accountNumber;
     private double balance;
-    private String status; // "Verified", "Suspended", "Closed"
+    private String status; // "Unverified", "Verified", "Suspended", "Closed"
 
     public Account(String accountNumber, double initialBalance, String initialStatus) {
         this.accountNumber = accountNumber;
