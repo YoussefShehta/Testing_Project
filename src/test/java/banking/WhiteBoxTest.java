@@ -49,4 +49,23 @@ class WhiteBoxTest {
         assertTrue(result);
         assertEquals(300.0, account.getBalance(), 0.001);
     }
+
+
+    @Test
+    void testDepositNegativeAmount() {
+        Account account = new Account("ACC-4003", 500.0, "Verified");
+        boolean result = account.deposit(-100.0);
+
+        assertFalse(result);
+        assertEquals(500.0, account.getBalance(), 0.001);
+    }
+
+    @Test
+    void testWithdrawNegativeAmount() {
+        Account account = new Account("ACC-5004", 500.0, "Verified");
+        boolean result = account.withdraw(-100.0);
+
+        assertFalse(result);
+        assertEquals(500.0, account.getBalance(), 0.001);
+    }
 }
