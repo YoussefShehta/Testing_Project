@@ -31,9 +31,9 @@ class CreditScoreIntegrationTest {
     }
 
     // WITHDRAWAL INTEGRATION
+
     @Test
     void highValueWithdrawal_lowCreditScore_shouldBeRejected() {
-
         String result = controller.handleWithdrawal(
                 "ACC-1001", 700.0, 550
         );
@@ -44,7 +44,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void highValueWithdrawal_highCreditScore_shouldSucceed() {
-
         String result = controller.handleWithdrawal(
                 "ACC-1001", 700.0, 750
         );
@@ -55,7 +54,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void lowValueWithdrawal_lowCreditScore_shouldSucceed() {
-
         String result = controller.handleWithdrawal(
                 "ACC-1001", 400.0, 550
         );
@@ -65,9 +63,9 @@ class CreditScoreIntegrationTest {
     }
 
     // TRANSFER INTEGRATION
+
     @Test
     void highValueTransfer_lowCreditScore_shouldBeRejected() {
-
         String result = controller.handleTransfer(
                 "ACC-1001", "ACC-1002", 700.0, 550
         );
@@ -79,7 +77,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void highValueTransfer_highCreditScore_shouldSucceed() {
-
         String result = controller.handleTransfer(
                 "ACC-1001", "ACC-1002", 700.0, 750
         );
@@ -91,7 +88,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void lowValueTransfer_lowCreditScore_shouldSucceed() {
-
         String result = controller.handleTransfer(
                 "ACC-1001", "ACC-1002", 400.0, 550
         );
@@ -102,9 +98,9 @@ class CreditScoreIntegrationTest {
     }
 
     // INVALID CREDIT SCORE
+
     @Test
     void withdrawal_invalidCreditScore_shouldThrowException() {
-
         assertThrows(
                 IllegalArgumentException.class,
                 () -> controller.handleWithdrawal(
@@ -116,9 +112,9 @@ class CreditScoreIntegrationTest {
     }
 
     // LOAN REQUEST INTEGRATION
+
     @Test
     void loanRequest_lowCreditScore_highAmount_shouldBeRejected() {
-
         String result = controller.handleLoanRequest(
                 "ACC-1001", 700.0, 550
         );
@@ -128,7 +124,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void loanRequest_highCreditScore_shouldBeApproved() {
-
         String result = controller.handleLoanRequest(
                 "ACC-1001", 700.0, 750
         );
@@ -138,7 +133,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void loanRequest_lowAmount_lowCreditScore_shouldBeApproved() {
-
         String result = controller.handleLoanRequest(
                 "ACC-1001", 400.0, 550
         );
@@ -148,7 +142,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void loanRequest_suspendedAccount_shouldBeRejected() {
-
         source.setStatus("Suspended");
 
         String result = controller.handleLoanRequest(
@@ -160,7 +153,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void loanRequest_closedAccount_shouldBeRejected() {
-
         source.setStatus("Closed");
 
         String result = controller.handleLoanRequest(
@@ -172,7 +164,6 @@ class CreditScoreIntegrationTest {
 
     @Test
     void loanRequest_invalidCreditScore_shouldThrowException() {
-
         assertThrows(
                 IllegalArgumentException.class,
                 () -> controller.handleLoanRequest(
