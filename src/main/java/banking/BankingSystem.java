@@ -2,7 +2,6 @@
  * Complete Java source code package for the Software Testing Term Project (CSE341, CSE338, CSE225).
  * Designed for students to perform black-box, white-box, mutation, state-based, and integration testing.
  */
-
 package banking;
 
 import java.util.ArrayList;
@@ -12,6 +11,7 @@ import java.util.List;
  * Represents a Bank Account with balance, status, and transaction capabilities.
  */
 class Account {
+
     private String accountNumber;
     private double balance;
     private String status; // "Unverified", "Verified", "Suspended", "Closed"
@@ -60,16 +60,22 @@ class Account {
     public void updateStatus(String trigger) {
         switch (trigger) {
             case "Verify":
-                if (this.status.equals("Unverified")) this.status = "Verified";
+                if (this.status.equals("Unverified")) {
+                    this.status = "Verified";
+                }
                 break;
             case "Violation":
-                if (this.status.equals("Verified")) this.status = "Suspended";
+                if (this.status.equals("Verified")) {
+                    this.status = "Suspended";
+                }
                 break;
             case "AdminAction":
                 this.status = "Closed";
                 break;
             case "Appeal":
-                if (this.status.equals("Suspended")) this.status = "Verified";
+                if (this.status.equals("Suspended")) {
+                    this.status = "Verified";
+                }
                 break;
             default:
                 // No change for invalid triggers
@@ -98,6 +104,7 @@ class Account {
  * Service layer handling account business rules and validations.
  */
 class AccountService {
+
     private List<Account> accounts = new ArrayList<>();
 
     public void addAccount(Account account) {
@@ -115,13 +122,17 @@ class AccountService {
 
     public boolean processDeposit(String accountNumber, double amount) {
         Account acc = findAccount(accountNumber);
-        if (acc == null) return false;
+        if (acc == null) {
+            return false;
+        }
         return acc.deposit(amount);
     }
 
     public boolean processWithdrawal(String accountNumber, double amount) {
         Account acc = findAccount(accountNumber);
-        if (acc == null) return false;
+        if (acc == null) {
+            return false;
+        }
         return acc.withdraw(amount);
     }
 }
@@ -130,6 +141,7 @@ class AccountService {
  * Controller class coordinating user actions (GUI requests) with services.
  */
 class ClientController {
+
     private AccountService accountService;
     private double dailyTransferLimit = 1000.0; // Defined limit rule
 
@@ -155,6 +167,32 @@ class ClientController {
         }
     }
 
+    public String handleWithdrawal(String accountNumber, double amount, int creditScore) {
+
+        Account account = accountService.findAccount(accountNumber);
+
+        if (account == null) {
+            return "Withdrawal failed: Account not found";
+        }
+
+        boolean eligible = TransactionProcessor.checkCreditScore(
+                creditScore,
+                amount,
+                account.getStatus()
+        );
+
+        if (!eligible) {
+            if (account.getStatus().equals("Closed")
+                    || account.getStatus().equals("Suspended")) {
+                return "Withdrawal failed: Insufficient funds, suspended/closed account, or invalid amount";
+            }
+
+            return "Transaction denied: Credit score below 600 threshold for high-value requests.";
+        }
+
+        return handleWithdrawal(accountNumber, amount);
+    }
+
     public String handleTransfer(String sourceAccNo, String targetAccNo, double amount) {
         Account source = accountService.findAccount(sourceAccNo);
         Account target = accountService.findAccount(targetAccNo);
@@ -170,12 +208,66 @@ class ClientController {
             return "Transfer failed: Check status, balance, or transfer limit ($" + dailyTransferLimit + ")";
         }
     }
+
+    public String handleTransfer(String sourceAccNo, String targetAccNo, double amount, int creditScore) {
+
+        Account source = accountService.findAccount(sourceAccNo);
+
+        if (source == null) {
+            return "Transfer failed: Account not found";
+        }
+
+        boolean eligible = TransactionProcessor.checkCreditScore(
+                creditScore,
+                amount,
+                source.getStatus()
+        );
+
+        if (!eligible) {
+            if (source.getStatus().equals("Closed")
+                    || source.getStatus().equals("Suspended")) {
+                return "Transfer failed: Check status, balance, or transfer limit ($1000.0)";
+            }
+
+            return "Transaction denied: Credit score below 600 threshold for high-value requests.";
+        }
+
+        return handleTransfer(sourceAccNo, targetAccNo, amount);
+    }
+
+    public String handleLoanRequest(String accountNumber, double amount, int creditScore) {
+
+        Account account = accountService.findAccount(accountNumber);
+
+        if (account == null) {
+            return "Loan request failed: Account not found";
+        }
+
+        boolean eligible = TransactionProcessor.checkCreditScore(
+                creditScore,
+                amount,
+                account.getStatus()
+        );
+
+        if (!eligible) {
+            if (account.getStatus().equals("Closed")
+                    || account.getStatus().equals("Suspended")) {
+                return "Loan request rejected: Account is not eligible";
+            }
+
+            return "Transaction denied: Credit score below 600 threshold for high-value requests.";
+        }
+
+        return "Loan request approved";
+    }
 }
 
 /**
- * Component for transaction verification and metrics logging (White-box testing target).
+ * Component for transaction verification and metrics logging (White-box testing
+ * target).
  */
 class TransactionProcessor {
+
     public static boolean validateTransactionMetrics(double amount, double balance, String status, int creditScore) {
         // Complex decision path for white-box testing and control flow graphs
         if (status.equals("Closed")) {
@@ -190,6 +282,34 @@ class TransactionProcessor {
         if (creditScore < 600 && amount > 500.0) {
             return false;
         }
+        return true;
+    }
+
+    public static boolean checkCreditScore(int creditScore, double amount, String accountStatus) {
+
+        // 1. Check account status first
+        if (accountStatus.equals("Closed")
+                || accountStatus.equals("Suspended")) {
+            return false;
+        }
+
+        // 2. Validate credit score range
+        if (creditScore < 300 || creditScore > 850) {
+            throw new IllegalArgumentException(
+                    "Invalid credit score. Score must be between 300 and 850."
+            );
+        }
+
+        // 3. Validate transaction amount
+        if (amount <= 0) {
+            return false;
+        }
+
+        // 4. Apply credit score threshold
+        if (amount > 500.0 && creditScore < 600) {
+            return false;
+        }
+
         return true;
     }
 }
